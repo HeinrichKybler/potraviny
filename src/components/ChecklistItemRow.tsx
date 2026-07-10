@@ -71,7 +71,8 @@ const styles = StyleSheet.create({
   },
   checkboxEmpty: {
     borderWidth: 2,
-    borderColor: colors.tabInactive,
+    borderColor: '#4A2E6E',
+    backgroundColor: '#1C1230',
   },
   checkboxChecked: {
     backgroundColor: colors.accentBright,

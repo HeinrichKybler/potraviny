@@ -16,6 +16,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {colors} from '../theme/palette';
 import StoreTabs from '../components/StoreTabs';
 import StoreSummary from '../components/StoreSummary';
+import ProgressBar from '../components/ProgressBar';
 import ChecklistItemRow from '../components/ChecklistItemRow';
 import PrimaryButton from '../components/PrimaryButton';
 import SettingsModal from './SettingsModal';
@@ -52,6 +53,13 @@ function HomeScreen(): React.JSX.Element {
     [list, activeStore],
   );
   const subtotal = useMemo(() => sumPrice(storeItems), [storeItems]);
+
+  // Celkový progres nákupu (napříč všemi obchody).
+  const totalItems = list ? list.items.length : 0;
+  const checkedCount = useMemo(
+    () => (list ? list.items.filter(it => checked[it.id]).length : 0),
+    [list, checked],
+  );
 
   // Zajistí, že aktivní obchod vždy existuje v aktuálním seznamu.
   useEffect(() => {
@@ -204,7 +212,7 @@ function HomeScreen(): React.JSX.Element {
       {/* Horní lišta */}
       <View style={styles.topBar}>
         <Text style={styles.listName} numberOfLines={1}>
-          {list.list_name}
+          Nákup
         </Text>
         <TouchableOpacity
           onPress={() => setSettingsVisible(true)}
@@ -214,6 +222,7 @@ function HomeScreen(): React.JSX.Element {
         </TouchableOpacity>
       </View>
 
+      <ProgressBar checked={checkedCount} total={totalItems} />
       <StoreTabs stores={stores} active={activeStore} onSelect={setActiveStore} />
       <StoreSummary count={storeItems.length} subtotal={subtotal} />
 
