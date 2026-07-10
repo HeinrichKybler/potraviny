@@ -133,8 +133,9 @@ function HomeScreen(): React.JSX.Element {
           setDownloadPct(Math.round((received / total) * 100));
         }
       });
-    } catch {
-      Alert.alert('Aktualizace se nezdařila', 'Stažení nebo instalace selhala.');
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      Alert.alert('Aktualizace se nezdařila', msg);
     } finally {
       setDownloading(false);
     }

@@ -95,13 +95,23 @@ export async function downloadAndInstall(
   apkUrl: string,
   onProgress?: (received: number, total: number) => void,
 ): Promise<void> {
+  if (!apkUrl) {
+    throw new Error('Chybí odkaz na APK.');
+  }
+
+  // Cache dir je pokrytý FileProviderem blob-utilu, takže z něj jde spustit instalace.
   const dest = `${ReactNativeBlobUtil.fs.dirs.CacheDir}/potraviny-update.apk`;
 
-  const task = ReactNativeBlobUtil.config({
-    path: dest,
-    overwrite: true,
-    fileCache: true,
-  }).fetch('GET', apkUrl);
+  // Smaž případný zbytek z minula (jinak by fetch mohl selhat na existující cestě).
+  try {
+    if (await ReactNativeBlobUtil.fs.exists(dest)) {
+      await ReactNativeBlobUtil.fs.unlink(dest);
+    }
+  } catch {
+    // ignorujeme – když nejde smazat, fetch to případně přepíše
+  }
+
+  const task = ReactNativeBlobUtil.config({path: dest}).fetch('GET', apkUrl);
 
   if (onProgress) {
     task.progress((received, total) =>
@@ -110,6 +120,19 @@ export async function downloadAndInstall(
   }
 
   const result = await task;
+
+  // blob-util fetch neháže výjimku na HTTP chybu – musíme status zkontrolovat sami.
+  const status = result.info()?.status ?? 0;
+  if (status < 200 || status >= 300) {
+    throw new Error(`Stažení selhalo (HTTP ${status}).`);
+  }
+
+  const path = result.path();
+  const size = await ReactNativeBlobUtil.fs.stat(path).then(s => Number(s.size));
+  if (!size || size < 1024) {
+    throw new Error('Stažený soubor je poškozený (prázdný).');
+  }
+
   // Spustí instalátor. actionViewIntent interně vyřeší content:// URI přes FileProvider.
-  await ReactNativeBlobUtil.android.actionViewIntent(result.path(), APK_MIME);
+  await ReactNativeBlobUtil.android.actionViewIntent(path, APK_MIME);
 }
