@@ -1,0 +1,14 @@
+{
+  "list_name": "Nákup 10.7.",
+  "items": [
+    { "name": "Babiččina volba - mouka hladká", "amount": 500, "unit": "g", "price": 24.90, "store": "Albert Supermarket" },
+    { "name": "Máslo Zlaté", "amount": 250, "unit": "g", "price": 49.90, "store": "Albert Supermarket" },
+    { "name": "Vejce M", "amount": 10, "unit": "ks", "price": 59.90, "store": "Albert Supermarket" },
+    { "name": "Mléko polotučné", "amount": 1, "unit": "l", "price": 21.90, "store": "Albert Supermarket" },
+    { "name": "Banány", "amount": 1, "unit": "kg", "price": 29.90, "store": "Lidl" },
+    { "name": "Jogurt bílý", "amount": 400, "unit": "g", "price": 27.50, "store": "Lidl" },
+    { "name": "Rajčata", "amount": 500, "unit": "g", "price": 39.90, "store": "Lidl" },
+    { "name": "Kuřecí prsa", "amount": 600, "unit": "g", "price": 89.90, "store": "Kaufland" },
+    { "name": "Rýže basmati", "amount": 1, "unit": "kg", "price": 64.90, "store": "Kaufland" }
+  ]
+}
