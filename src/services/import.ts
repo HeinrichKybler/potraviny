@@ -1,10 +1,13 @@
 /**
  * Import nákupního seznamu z .json souboru přes systémový file picker.
  */
-import DocumentPicker, {
-  isCancel,
+import {
+  pick,
+  keepLocalCopy,
   types,
-} from 'react-native-document-picker';
+  errorCodes,
+  isErrorWithCode,
+} from '@react-native-documents/picker';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import type {ImportedItem, ImportedList, ListItem, ShoppingList} from '../types';
 
@@ -20,8 +23,7 @@ export class ImportCancelled extends Error {
 export class ImportInvalid extends Error {}
 
 function readFileContent(uri: string): Promise<string> {
-  // DocumentPicker s copyTo:'cachesDirectory' vrací file:// cestu do cache,
-  // kterou blob-util umí přečíst.
+  // keepLocalCopy vrací file:// cestu do cache, kterou blob-util umí přečíst.
   const path = decodeURIComponent(uri.replace(/^file:\/\//, ''));
   return ReactNativeBlobUtil.fs.readFile(path, 'utf8') as Promise<string>;
 }
@@ -78,20 +80,25 @@ function parseList(content: string): ShoppingList {
  * Vyhazuje ImportCancelled / ImportInvalid.
  */
 export async function pickAndImport(): Promise<ShoppingList> {
-  let uri: string;
+  let localUri: string;
   try {
-    const res = await DocumentPicker.pickSingle({
-      type: [types.allFiles],
-      copyTo: 'cachesDirectory',
+    const [file] = await pick({type: [types.json, types.allFiles]});
+    // content:// URI převedeme na lokální kopii v cache, ať ji jde spolehlivě přečíst.
+    const [copy] = await keepLocalCopy({
+      files: [{uri: file.uri, fileName: file.name ?? 'import.json'}],
+      destination: 'cachesDirectory',
     });
-    uri = res.fileCopyUri ?? res.uri;
+    if (copy.status !== 'success') {
+      throw new ImportInvalid('Soubor se nepodařilo načíst.');
+    }
+    localUri = copy.localUri;
   } catch (e) {
-    if (isCancel(e)) {
+    if (isErrorWithCode(e) && e.code === errorCodes.OPERATION_CANCELED) {
       throw new ImportCancelled();
     }
     throw e;
   }
 
-  const content = await readFileContent(uri);
+  const content = await readFileContent(localUri);
   return parseList(content);
 }
